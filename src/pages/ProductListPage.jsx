@@ -108,7 +108,7 @@ function ProductListPage() {
       {error && (
         <div className="md:col-span-12 mb-4">
           <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>Error: {error}</AlertDescription>
           </Alert>
         </div>
       )}
