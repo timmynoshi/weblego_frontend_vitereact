@@ -1,0 +1,97 @@
+import logoIcon from "@/assets/images/logo/logo-bobrick-new.png";
+import React from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Heart, LogOut, Menu, Search, ShoppingCart, User } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
+import { useAuth } from "@/context/AuthContext";
+
+function Header() {
+  const { currentUser, logout } = useAuth();
+
+  return (
+        <header className="relative flex items-center justify-between p-4 shadow-[0_8px_12px_-6px_rgba(0,0,0,0.1)] bg-background h-20">
+          <div className="flex items-center gap-8">
+            {/* Left: Logo */}
+            <a href="/">
+              <img src={logoIcon} alt="BoBrick logo" className="h-14 w-auto" />
+            </a>
+    
+            {/* Center: Navigation */}
+            <NavigationMenu>
+              <NavigationMenuList className="gap-4">
+            <NavigationMenuItem>
+              <Link to="/products">
+                <Button variant="ghost" className="text-base font-bold" style={{ fontFamily: 'Segoe UI' }}>SẢN PHẨM</Button>
+              </Link>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <Link to="/discover">
+                <Button variant="ghost" className="text-base font-bold" style={{ fontFamily: 'Segoe UI' }}>KHÁM PHÁ</Button>
+              </Link>
+            </NavigationMenuItem>              </NavigationMenuList>
+            </NavigationMenu>
+          </div>
+    
+          {/* Right: Search, Cart, Auth */}
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input type="search" placeholder="Tên sản phẩm hoặc ID..." className="pl-10 w-64" />
+            </div>
+    
+            <Button asChild variant="ghost" size="icon" className="rounded-full">
+              <Link to="/cart">
+                <ShoppingCart className="size-6" />
+              </Link>
+            </Button>
+    
+            {currentUser ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <User className="size-6" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="space-y-2 p-2">
+                  <DropdownMenuItem asChild className="rounded-md py-2">
+                    <Link to="/profile"><User className="mr-2 h-4 w-4" />Thông tin</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="rounded-md py-2">
+                    <Link to="/favorites"><Heart className="mr-2 h-4 w-4" />Yêu thích</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="rounded-md py-2 text-red-700 focus:text-red-700">
+                    <LogOut className="mr-2 h-4 w-4" />Đăng xuất
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+                        <Button asChild variant="outline" className="text-base">
+                          <Link to="/login">Đăng nhập</Link>
+                        </Button>            )}
+          </div>
+        </header>
+  );
+}
+
+
+
+export default Header;
