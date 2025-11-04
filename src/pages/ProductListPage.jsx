@@ -162,7 +162,7 @@ function ProductListPage() {
           <div className="md:col-span-9">
             <ProductGrid products={currentProducts} />
             {totalPages > 1 && (
-              <Pagination className="mt-8">
+              <Pagination className="mt-8 mb-5">
                 <PaginationContent>
                   <PaginationItem>
                     <PaginationPrevious 

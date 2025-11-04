@@ -50,7 +50,7 @@ function FilterSidebar({
       <CardContent>
         <Accordion type="multiple" collapsible className="w-full">
           <AccordionItem value="item-1">
-            <AccordionTrigger className="text-md">Chủ đề</AccordionTrigger>
+            <AccordionTrigger className="text-md">Chủ đề/Theme</AccordionTrigger>
             <AccordionContent className="px-1">
               <div className="h-48 overflow-y-auto">
                 {uniqueThemes.map(theme => (
@@ -69,7 +69,7 @@ function FilterSidebar({
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2">
-            <AccordionTrigger className="text-md">Độ tuổi</AccordionTrigger>
+            <AccordionTrigger className="text-md">Độ tuổi/Age</AccordionTrigger>
             <AccordionContent className="px-2">
               <Slider
                 className="mt-4"
@@ -85,7 +85,7 @@ function FilterSidebar({
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-3">
-            <AccordionTrigger className="text-md">Giá tiền</AccordionTrigger>
+            <AccordionTrigger className="text-md">Giá tiền/Price</AccordionTrigger>
             <AccordionContent className="px-2">
               <Slider
                 className="mt-4"
