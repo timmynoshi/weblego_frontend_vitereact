@@ -54,7 +54,7 @@ function Header() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input type="search" placeholder="Tên sản phẩm hoặc ID..." className="pl-10 w-64" />
+              <Input type="search" placeholder="Tên sản phẩm hoặc ID" className="pl-10 w-64" />
             </div>
     
             <Button asChild variant="ghost" size="icon" className="rounded-full">
@@ -78,7 +78,7 @@ function Header() {
                     <Link to="/favorites"><Heart className="mr-2 h-4 w-4" />Yêu thích</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout} className="rounded-md py-2 text-red-700 focus:text-red-700">
+                  <DropdownMenuItem onClick={logout} className="rounded-md py-2 text-red-500">
                     <LogOut className="mr-2 h-4 w-4" />Đăng xuất
                   </DropdownMenuItem>
                 </DropdownMenuContent>

@@ -23,10 +23,7 @@ function LoginPage() {
     try {
       const user = await login(username, password);
       toast.success("Đăng nhập thành công", {
-        duration: 1000,
-        style: {
-          borderColor: 'green',
-        },
+        duration: 1000
       });
       setTimeout(() => {
         navigate('/');
@@ -89,7 +86,7 @@ function LoginPage() {
           </CardFooter>
           <div className="mt-4 text-center text-sm">
             Chưa có tài khoản?{" "}
-            <Link to="/register" className="underline">
+            <Link to="/register" className="underline text-rose-500">
               Đăng ký
             </Link>
           </div>

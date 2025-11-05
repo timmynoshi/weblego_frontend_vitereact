@@ -28,10 +28,8 @@ export function AuthProvider({ children }) {
   const logout = () => {
     authService.logout();
     setCurrentUser(null);
-    toast.info("Đã đăng xuất", {
-      style: {
-        borderColor: 'red',
-      },
+    toast.error("Đã đăng xuất", {
+
     });
     navigate('/');
   };

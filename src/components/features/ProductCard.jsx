@@ -38,7 +38,7 @@ function ProductCard({ product }) {
     : "https://via.placeholder.com/300";
 
   return (
-    <Card className="w-full flex flex-col transition-transform hover:scale-102">
+    <Card className="w-full flex flex-col transition-transform hover:scale-101">
       <CardHeader>
         <img
           src={imageUrl} // Placeholder image
@@ -55,7 +55,7 @@ function ProductCard({ product }) {
                 <img src={themeLogoMap[product.tenChuDe]} alt={product.tenChuDe} className="h-4 ml-2" />
             )}
         </div>
-        <p className="text-lg font-semibold my-2">{product.donGia.toLocaleString()} VNĐ</p>
+        <p className="text-lg font-semibold my-2">{product.donGia.toLocaleString()}<sup> ₫</sup></p>
       </div>
       <CardFooter className="flex justify-between">
         <Button variant="outline">Xem chi tiết</Button>
