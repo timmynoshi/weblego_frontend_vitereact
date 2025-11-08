@@ -1,6 +1,6 @@
 import logoIcon from "@/assets/images/logo/logo-bobrick-new.png";
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Heart, LogOut, Menu, Search, ShoppingCart, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,24 @@ import { useAuth } from "@/context/AuthContext";
 
 function Header() {
   const { currentUser, logout } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e) => {
+    if (e.key === 'Enter') {
+      const query = searchQuery.trim();
+      if (query) {
+        // Check if the query is a product ID (numeric or starts with #)
+        if (/^#?[0-9]+$/.test(query)) {
+          const productId = query.startsWith('#') ? query.substring(1) : query;
+          navigate(`/products/${productId}`);
+        } else {
+          navigate(`/products?search=${encodeURIComponent(query)}`);
+        }
+        setSearchQuery(""); // Clear the search input
+      }
+    }
+  };
 
   return (
         <header className="relative flex items-center justify-between p-4 shadow-[0_8px_12px_-6px_rgba(0,0,0,0.1)] bg-background h-20">
@@ -54,7 +72,14 @@ function Header() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input type="search" placeholder="Tên sản phẩm hoặc ID" className="pl-10 w-64" />
+              <Input
+                type="search"
+                placeholder="Tên sản phẩm hoặc ID"
+                className="pl-10 w-64"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearch}
+              />
             </div>
     
             <Button asChild variant="ghost" size="icon" className="rounded-full">

@@ -18,9 +18,10 @@
     "lib": "@/lib",
     "hooks": "@/hooks"
   },
-    "registries": {
-      "@acme": "https://acme.com/r/{name}.json",
-      "@react-bits": "https://reactbits.dev/r/{name}.json",
-      "@magicui": "https://magicui.design/r/{name}"
+  "registries": {
+    "@acme": "https://acme.com/r/{name}.json",
+    "@react-bits": "https://reactbits.dev/r/{name}.json",
+    "@magicui": "https://magicui.design/r/{name}",
+    "@animate-ui": "https://animate-ui.com/r/{name}.json"
   }
 }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   Card,
   CardContent,
@@ -38,7 +39,7 @@ function ProductCard({ product }) {
     : "https://via.placeholder.com/300";
 
   return (
-    <Card className="w-full flex flex-col transition-transform hover:scale-101">
+    <Card className="w-full flex flex-col transition-transform hover:scale-101 hover:border-red-400">
       <CardHeader>
         <img
           src={imageUrl} // Placeholder image
@@ -58,7 +59,9 @@ function ProductCard({ product }) {
         <p className="text-lg font-semibold my-2">{product.donGia.toLocaleString()}<sup> ₫</sup></p>
       </div>
       <CardFooter className="flex justify-between">
-        <Button variant="outline">Xem chi tiết</Button>
+        <Link to={`/products/${product.maSP}`}>
+          <Button variant="outline">Xem chi tiết</Button>
+        </Link>
         <Button>Thêm vào giỏ</Button>
       </CardFooter>
     </Card>

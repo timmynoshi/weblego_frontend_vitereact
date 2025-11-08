@@ -37,7 +37,9 @@ function FilterSidebar({
   setAgeRange, 
   priceRange, 
   setPriceRange, 
-  clearFilters 
+  clearFilters,
+  setSearchQuery,
+  navigate
 }) {
   return (
     <Card>
@@ -90,7 +92,7 @@ function FilterSidebar({
               <Slider
                 className="mt-4"
                 defaultValue={priceRange}
-                max={50000000}
+                max={25000000}
                 step={100000}
                 onValueChange={setPriceRange}
               />

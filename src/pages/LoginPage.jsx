@@ -86,7 +86,7 @@ function LoginPage() {
           </CardFooter>
           <div className="mt-4 text-center text-sm">
             Chưa có tài khoản?{" "}
-            <Link to="/register" className="underline text-rose-500">
+            <Link to="/register" className="underline text-red-500">
               Đăng ký
             </Link>
           </div>
