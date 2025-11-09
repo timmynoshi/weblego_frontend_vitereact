@@ -1,30 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { getProductById } from '@/services/productService';
 import { CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ShoppingCart, ShoppingBag } from 'lucide-react';
+import { ShoppingCart, Heart, Plus, Minus } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { useWishlist } from '@/context/WishlistContext';
+import { toast } from 'sonner';
 import classicLogo from '@/assets/images/theme_images/classic-logo.png';
 import cityLogo from '@/assets/images/theme_images/city-logo.png';
 import technicLogo from '@/assets/images/theme_images/technic-logo.png';
 import brickheadzLogo from '@/assets/images/theme_images/brickheadz-logo.png';
 import starwarsLogo from '@/assets/images/theme_images/starwars-logo.png';
+import { Input } from "@/components/ui/input";
 
 const ProductDetailPage = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
+    const { addToCart } = useCart();
+    const { user } = useAuth();
+    const { isFavorite, toggleWishlist } = useWishlist();
+
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedImage, setSelectedImage] = useState(null);
+    const [quantity, setQuantity] = useState(1);
 
     useEffect(() => {
         const fetchProduct = async () => {
             try {
+                setLoading(true);
                 const data = await getProductById(id);
-                setProduct(data);
-                if (data.hinhAnhChinh) {
-                    setSelectedImage(data.hinhAnhChinh);
+                if (data) {
+                    setProduct(data);
+                    if (data.hinhAnhChinh) {
+                        setSelectedImage(data.hinhAnhChinh);
+                    }
+                } else {
+                    setProduct(null);
                 }
             } catch (err) {
                 setError(err);
@@ -35,6 +51,35 @@ const ProductDetailPage = () => {
 
         fetchProduct();
     }, [id]);
+
+    const handleAddToCart = async () => {
+        if (!user) {
+            toast.error("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.");
+            navigate('/login');
+            return;
+        }
+        if (!product) return;
+        try {
+            await addToCart(product.id, quantity);
+            toast.success(`${quantity} sản phẩm "${product.tenSP}" đã được thêm vào giỏ hàng!`);
+        } catch (error) {
+            toast.error("Đã xảy ra lỗi khi thêm sản phẩm.");
+            console.error("Failed to add to cart:", error);
+        }
+    };
+
+    const handleWishlistToggle = () => {
+        if (!user) {
+            toast.error("Vui lòng đăng nhập để thêm sản phẩm vào danh sách yêu thích.");
+            navigate('/login');
+            return;
+        }
+        if (!product) return;
+        
+        const currentlyIsFavorite = isFavorite(product.id);
+        toggleWishlist(product.id);
+        toast.success(currentlyIsFavorite ? "Đã xóa khỏi danh sách yêu thích" : "Đã thêm vào danh sách yêu thích");
+    };
 
     if (loading) {
         return <div className="container mx-auto px-4 py-8">Loading...</div>;
@@ -102,7 +147,7 @@ const ProductDetailPage = () => {
                                 alt={product.tenSP}
                                 className="w-full h-full object-contain"
                             />
-                            <div className="absolute top-4 left-4 bg-stone-900/80 text-white text-sm font-semibold px-2 py-1 border rounded-md">
+                            <div className="absolute top-4 left-4 bg-stone-900/60 text-white text-sm font-semibold px-2 py-1 border rounded-lg">
                                 {allImages.indexOf(selectedImage) + 1} / {allImages.length}
                             </div>
                         </div>
@@ -138,15 +183,35 @@ const ProductDetailPage = () => {
                         </div>
                     </div>
 
+                    <div className="flex items-center gap-4 mb-4">
+                        <p className="text-base font-medium">Số lượng:</p>
+                        <div className="flex items-center border rounded-md">
+                            <Button variant="ghost" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))}>
+                                <Minus className="h-4 w-4" />
+                            </Button>
+                            <Input
+                                type="number"
+                                className="w-16 text-center border-l border-r rounded-none"
+                                value={quantity}
+                                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                            />
+                            <Button variant="ghost" size="icon" onClick={() => setQuantity(q => q + 1)}>
+                                <Plus className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+
                     <div className="flex flex-col gap-4 pt-3">
-                        <Button size="lg" className="w-full">
+                        <Button size="lg" className="w-full" onClick={handleAddToCart}>
                             <ShoppingCart className="mr-2 h-6 w-6" />
                             Thêm vào giỏ
                         </Button>
-                        <Button size="lg" variant="outline" className="w-full">
-                            <ShoppingBag className="mr-2 h-6 w-6" />
-                            Mua ngay
-                        </Button>
+                        {user && (
+                            <Button size="lg" variant="outline" className="w-full" onClick={handleWishlistToggle}>
+                                <Heart className={`mr-2 h-6 w-6 ${isFavorite(product.id) ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
+                                {isFavorite(product.id) ? 'Đã yêu thích' : 'Thêm vào yêu thích'}
+                            </Button>
+                        )}
                     </div>
                 </CardContent>
             </div>

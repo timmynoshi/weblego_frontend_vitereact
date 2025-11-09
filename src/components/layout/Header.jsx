@@ -22,9 +22,11 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 
 function Header() {
-  const { currentUser, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const { cartItemsCount } = useCart();
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
@@ -82,13 +84,20 @@ function Header() {
               />
             </div>
     
-            <Button asChild variant="ghost" size="icon" className="rounded-full">
-              <Link to="/cart">
-                <ShoppingCart className="size-6" />
-              </Link>
-            </Button>
+            {user && (
+              <Button asChild variant="ghost" size="icon" className="rounded-full relative">
+                <Link to="/cart">
+                  <ShoppingCart className="size-6" />
+                  {cartItemsCount > 0 && (
+                    <span className="absolute top-0 right-0 block h-4 w-4 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">
+                      {cartItemsCount}
+                    </span>
+                  )}
+                </Link>
+              </Button>
+            )}
     
-            {currentUser ? (
+            {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="rounded-full">

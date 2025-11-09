@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import authService from '@/services/authService';
 import { toast } from "sonner";
 import { useNavigate } from 'react-router-dom';
@@ -6,44 +6,37 @@ import { useNavigate } from 'react-router-dom';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => authService.getCurrentUser());
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // On initial load, try to get user from localStorage
-    const user = authService.getCurrentUser();
-    if (user) {
-      setCurrentUser(user);
-    }
-    setLoading(false);
-  }, []);
-
   const login = async (username, password) => {
-    const user = await authService.login(username, password);
-    setCurrentUser(user);
-    return user;
+    const data = await authService.login(username, password);
+    // authService already saves to localStorage, now we update the state
+    setUser(data.userProfile);
+    setToken(data.token);
+    return data;
   };
 
   const logout = () => {
-    authService.logout();
-    setCurrentUser(null);
-    toast.error("Đã đăng xuất", {
-
-    });
+    authService.logout(); // Clears localStorage
+    setUser(null);
+    setToken(null);
+    toast.info("Bạn đã đăng xuất.");
     navigate('/');
   };
 
   const value = {
-    currentUser,
-    token: currentUser?.token, // Expose token directly
+    user,
+    token,
     login,
     logout,
+    isAuthenticated: !!token,
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 }

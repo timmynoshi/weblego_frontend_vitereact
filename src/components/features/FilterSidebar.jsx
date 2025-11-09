@@ -96,7 +96,7 @@ function FilterSidebar({
                 step={100000}
                 onValueChange={setPriceRange}
               />
-              <div className="flex justify-between text-sm mt-2">
+              <div className="flex justifsay-between text-sm mt-2">
                 <span>{priceRange[0].toLocaleString()} VNĐ</span>
                 <span>{priceRange[1].toLocaleString()} VNĐ</span>
               </div>

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 
 const ProfilePage = () => {
-    const { currentUser, token, logout } = useAuth();
+    const { user, token, logout } = useAuth();
     const [userData, setUserData] = useState(null);
     const [formData, setFormData] = useState({
         email: '',

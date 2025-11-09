@@ -7,8 +7,10 @@ const login = async (username, password) => {
     Username: username, // Use PascalCase to match backend DTO
     Password: password, // Use PascalCase to match backend DTO
   });
-  if (response.data) {
-    localStorage.setItem('user', JSON.stringify(response.data));
+  if (response.data && response.data.token) {
+    localStorage.setItem('token', response.data.token);
+    // You can also store user profile data separately if needed
+    localStorage.setItem('user', JSON.stringify(response.data.userProfile));
   }
   return response.data;
 };
@@ -29,6 +31,7 @@ const register = async (userData) => {
 
 const logout = () => {
   localStorage.removeItem('user');
+  localStorage.removeItem('token');
 };
 
 const getCurrentUser = () => {
