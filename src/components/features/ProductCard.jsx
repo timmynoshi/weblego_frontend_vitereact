@@ -76,7 +76,7 @@ function ProductCard({ product }) {
           </CardHeader>
           <div className="px-6">
             <CardTitle className="h-12">{product.tenSP}</CardTitle>
-            <div className="flex items-center text-sm text-gray-500 mt-1">
+            <div className="flex items-center text-sm text-gray-500">
                 <span>Chủ đề : </span>
                 {themeLogoMap[product.tenChuDe] && (
                     <img src={themeLogoMap[product.tenChuDe]} alt={product.tenChuDe} className="h-4 ml-2" />
@@ -87,12 +87,12 @@ function ProductCard({ product }) {
         </Link>
       </div>
 
-      <CardFooter className="flex justify-between pt-4">
-        <Button variant="outline" asChild>
-          <Link to={`/products/${product.maSP}`}>Xem chi tiết</Link>
-        </Button>
-        <Button>Thêm vào giỏ</Button>
-      </CardFooter>
+      {/*<CardFooter className="flex justify-between pt-4">*/}
+      {/*  <Button variant="outline" asChild>*/}
+      {/*    <Link to={`/products/${product.maSP}`}>Xem chi tiết</Link>*/}
+      {/*  </Button>*/}
+      {/*  <Button>Thêm vào giỏ</Button>*/}
+      {/*</CardFooter>*/}
     </Card>
   );
 }
