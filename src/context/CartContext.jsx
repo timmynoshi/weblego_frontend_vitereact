@@ -16,14 +16,17 @@ export const CartProvider = ({ children }) => {
       setCart(null);
   }, []);
 
-  const fetchCart = useCallback(async () => {
+  const fetchCart = useCallback(async (options = {}) => {
+    const { showLoading = true } = options;
     if (!user) {
       clearCart();
       setLoading(false);
       return;
     }
     try {
-      setLoading(true);
+      if (showLoading) {
+        setLoading(true);
+      }
       const cartData = await getCart();
       setCart(cartData);
       setError(null);
@@ -31,7 +34,9 @@ export const CartProvider = ({ children }) => {
       setError(err.message);
       console.error("Failed to fetch cart:", err);
     } finally {
-      setLoading(false);
+      if (showLoading) {
+        setLoading(false);
+      }
     }
   }, [user, clearCart]);
 
@@ -42,7 +47,7 @@ export const CartProvider = ({ children }) => {
   const addToCart = async (productId, quantity) => {
     try {
       await apiAddToCart(productId, quantity);
-      await fetchCart(); // Refresh cart after adding
+      await fetchCart({ showLoading: false }); // Refresh cart after adding without full-page loading
     } catch (err) {
       console.error("Failed to add to cart:", err);
       // Optionally, set an error state to show in the UI
@@ -52,7 +57,7 @@ export const CartProvider = ({ children }) => {
   const updateCartItem = async (productId, quantity) => {
     try {
       await apiUpdateCartItem(productId, quantity);
-      await fetchCart(); // Refresh cart after updating
+      await fetchCart({ showLoading: false }); // Refresh cart after updating without full-page loading
     } catch (err) {
       console.error("Failed to update cart item:", err);
     }
@@ -61,7 +66,7 @@ export const CartProvider = ({ children }) => {
   const removeFromCart = async (productId) => {
     try {
       await apiRemoveFromCart(productId);
-      await fetchCart(); // Refresh cart after removing
+      await fetchCart({ showLoading: false }); // Refresh cart after removing without full-page loading
     } catch (err) {
       console.error("Failed to remove from cart:", err);
     }

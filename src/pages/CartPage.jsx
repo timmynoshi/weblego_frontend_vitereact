@@ -2,6 +2,17 @@ import React from 'react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Trash2, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -73,9 +84,33 @@ const CartPage = () => {
               </div>
               <div className="flex items-center gap-4">
                 <div className="flex items-center border rounded-md">
-                  <Button variant="ghost" size="icon" onClick={() => handleUpdateQuantity(item.productId, item.quantity - 1)}>
-                    <Minus className="h-4 w-4" />
-                  </Button>
+                  {item.quantity > 1 ? (
+                    <Button variant="ghost" size="icon" onClick={() => handleUpdateQuantity(item.productId, item.quantity - 1)}>
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Xóa sản phẩm?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Bạn có chắc chắn muốn xóa "{item.productName}" khỏi giỏ hàng không?
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Hủy</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleRemoveItem(item.productId)}>
+                            Xóa khỏi giỏ
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
                   <Input
                     type="number"
                     className="w-16 text-center border-l border-r rounded-none"
@@ -87,9 +122,27 @@ const CartPage = () => {
                   </Button>
                 </div>
                 <p className="font-semibold w-32 text-right">{item.total.toLocaleString()} ₫</p>
-                <Button variant="ghost" size="icon" onClick={() => handleRemoveItem(item.productId)}>
-                  <Trash2 className="h-5 w-5 text-red-500" />
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                      <Trash2 className="h-5 w-5 text-red-500" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Xóa sản phẩm?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Bạn có chắc chắn muốn xóa "{item.productName}" khỏi giỏ hàng không?
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Hủy</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleRemoveItem(item.productId)}>
+                        Xóa khỏi giỏ
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </div>
           ))}
@@ -109,8 +162,8 @@ const CartPage = () => {
               <span>Tổng tiền</span>
               <span>{cart.grandTotal.toLocaleString()} ₫</span>
             </div>
-            <Button size="lg" className="w-full mt-6">
-              Tiến hành thanh toán
+            <Button size="lg" className="w-full mt-6" asChild>
+              <Link to="/checkout">Tiến hành thanh toán</Link>
             </Button>
           </div>
         </div>

@@ -2,7 +2,7 @@ import logoIcon from "@/assets/images/logo/logo-bobrick-new.png";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Heart, LogOut, Menu, Search, ShoppingCart, User } from "lucide-react";
+import { Heart, LayoutDashboard, LogOut, Menu, PackageCheck, Search, ShoppingCart, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 
@@ -13,6 +13,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -111,10 +122,39 @@ function Header() {
                   <DropdownMenuItem asChild className="rounded-md py-2">
                     <Link to="/favorites"><Heart className="mr-2 h-4 w-4" />Yêu thích</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout} className="rounded-md py-2 text-red-500">
-                    <LogOut className="mr-2 h-4 w-4" />Đăng xuất
+                  <DropdownMenuItem asChild className="rounded-md py-2">
+                    <Link to="/orders"><PackageCheck className="mr-2 h-4 w-4" />Đơn hàng</Link>
                   </DropdownMenuItem>
+                  {user?.role && user.role.toLowerCase() === "admin" && (
+                    <DropdownMenuItem asChild className="rounded-md py-2">
+                      <Link to="/admin"><LayoutDashboard className="mr-2 h-4 w-4" />Quản lý</Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <DropdownMenuItem
+                        onSelect={(e) => e.preventDefault()}
+                        className="rounded-md py-2 text-red-500"
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />Đăng xuất
+                      </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Đăng xuất?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Bạn có chắc chắn muốn thoát khỏi tài khoản hiện tại?
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Hủy</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => logout()}>
+                          Đăng xuất
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (

@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import Header from "@/components/layout/Header";
+import AdminRoute from "@/components/routing/AdminRoute";
 import HomePage from '@/pages/HomePage';
 import LoginPage from '@/pages/LoginPage';
 import ProfilePage from '@/pages/ProfilePage';
@@ -8,6 +9,9 @@ import ProductListPage from '@/pages/ProductListPage';
 import ProductDetailPage from '@/pages/ProductDetailPage'; // Added import
 import CartPage from '@/pages/CartPage'; // Added import
 import FavoritesPage from '@/pages/FavoritesPage'; // Added import
+import CheckoutPage from '@/pages/CheckoutPage';
+import OrdersPage from '@/pages/OrdersPage';
+import AdminDashboard from '@/pages/AdminDashboard';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
@@ -30,6 +34,16 @@ function App() {
               <Route path="/products/:id" element={<ProductDetailPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route
+                path="/admin"
+                element={(
+                  <AdminRoute>
+                    <AdminDashboard />
+                  </AdminRoute>
+                )}
+              />
             </Routes>
           </main>
           <Toaster />

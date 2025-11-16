@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getProductById } from '@/services/productService';
 import { CardContent, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button as UIButton } from "@/components/ui/button";
+import { Button as AnimatedButton } from "@/components/animate-ui/components/buttons/button";
 import { Separator } from "@/components/ui/separator";
 import { ShoppingCart, Heart, Plus, Minus } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -15,6 +16,7 @@ import technicLogo from '@/assets/images/theme_images/technic-logo.png';
 import brickheadzLogo from '@/assets/images/theme_images/brickheadz-logo.png';
 import starwarsLogo from '@/assets/images/theme_images/starwars-logo.png';
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ProductDetailPage = () => {
     const { id } = useParams();
@@ -28,6 +30,23 @@ const ProductDetailPage = () => {
     const [error, setError] = useState(null);
     const [selectedImage, setSelectedImage] = useState(null);
     const [quantity, setQuantity] = useState(1);
+    const [imageLoading, setImageLoading] = useState(true);
+
+    const themeFolderMap = {
+        'Classic': 'Classic',
+        'City': 'City',
+        'Technic': 'Technic',
+        'BrickHeadz': 'BrickHeadz',
+        'Star Wars': 'StarWars',
+    };
+
+    const themeFolder = themeFolderMap[product?.tenChuDe];
+
+    const getImageUrl = useCallback((imageName) => {
+        return themeFolder && product?.maSP && imageName
+            ? `/product_images/${themeFolder}/${product.maSP}/${imageName}`
+            : "https://via.placeholder.com/400";
+    }, [themeFolder, product?.maSP]);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -36,9 +55,13 @@ const ProductDetailPage = () => {
                 const data = await getProductById(id);
                 if (data) {
                     setProduct(data);
-                    if (data.hinhAnhChinh) {
-                        setSelectedImage(data.hinhAnhChinh);
-                    }
+                    const fallbackImages = Array.isArray(data.hinhAnhPhu)
+                        ? data.hinhAnhPhu
+                        : data.hinhAnhPhu
+                            ? [data.hinhAnhPhu]
+                            : [];
+                    const preferredImage = data.hinhAnhChinh || fallbackImages[0] || null;
+                    setSelectedImage(preferredImage);
                 } else {
                     setProduct(null);
                 }
@@ -51,6 +74,31 @@ const ProductDetailPage = () => {
 
         fetchProduct();
     }, [id]);
+
+    const resolvedImageUrl = useMemo(() => {
+        if (!selectedImage) return null;
+        return getImageUrl(selectedImage);
+    }, [selectedImage, product?.maSP, product?.tenChuDe]);
+
+    useEffect(() => {
+        if (!resolvedImageUrl) {
+            setImageLoading(false);
+            return;
+        }
+
+        setImageLoading(true);
+        const previewImage = new Image();
+        const handleLoad = () => setImageLoading(false);
+        const handleError = () => setImageLoading(false);
+        previewImage.addEventListener('load', handleLoad);
+        previewImage.addEventListener('error', handleError);
+        previewImage.src = resolvedImageUrl;
+
+        return () => {
+            previewImage.removeEventListener('load', handleLoad);
+            previewImage.removeEventListener('error', handleError);
+        };
+    }, [resolvedImageUrl]);
 
     const handleAddToCart = async () => {
         if (!user) {
@@ -93,23 +141,12 @@ const ProductDetailPage = () => {
         return <div className="container mx-auto px-4 py-8">Product not found</div>;
     }
 
-    const themeFolderMap = {
-        'Classic': 'Classic',
-        'City': 'City',
-        'Technic': 'Technic',
-        'BrickHeadz': 'BrickHeadz',
-        'Star Wars': 'StarWars',
-    };
-
-    const themeFolder = themeFolderMap[product.tenChuDe];
-    
-    const getImageUrl = (imageName) => {
-        return themeFolder && product.maSP && imageName
-            ? `/product_images/${themeFolder}/${product.maSP}/${imageName}`
-            : "https://via.placeholder.com/400";
-    }
-
-    const allImages = [product.hinhAnhChinh, ...product.hinhAnhPhu].filter(Boolean);
+    const additionalImages = Array.isArray(product.hinhAnhPhu)
+        ? product.hinhAnhPhu
+        : product.hinhAnhPhu
+            ? [product.hinhAnhPhu]
+            : [];
+    const allImages = [product.hinhAnhChinh, ...additionalImages].filter(Boolean);
 
     const themeLogoMap = {
         'Classic': classicLogo,
@@ -126,26 +163,32 @@ const ProductDetailPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
                 <CardContent className="p-6 md:col-span-3">
                     <div className="grid grid-cols-[auto_1fr] items-center border">
-                        <div className="flex flex-col space-y-2 overflow-y-auto max-h-[500px] p-4 bg-slate-100 h-full">
+                        <div className="flex flex-col space-y-4 overflow-y-auto max-h-[500px] p-4 bg-slate-100 h-full">
                             {allImages.map((image, index) => (
                                 <div
                                     key={index}
-                                    className={`w-20 aspect-square flex-shrink-0 cursor-pointer border-2 ${selectedImage === image ? 'border-primary' : 'border-transparent'}`}
+                                    className={`w-20 aspect-square flex-shrink-0 cursor-pointer rounded-md bg-white shadow-sm transition-all duration-200 ring-offset-2 ring-offset-slate-100 overflow-hidden ${selectedImage === image
+                                        ? 'ring-2 ring-red-500'
+                                        : 'ring-1 ring-red-100 hover:ring-red-500/70'}`}
                                     onClick={() => setSelectedImage(image)}
                                 >
                                     <img
                                         src={getImageUrl(image)}
                                         alt={`${product.tenSP} thumbnail ${index + 1}`}
-                                        className="w-full h-full object-contain bg-white"
+                                        className="w-full h-full object-contain bg-white rounded-md"
                                     />
                                 </div>
                             ))}
                         </div>
                         <div className="relative w-full h-[500px] bg-white">
+                            {imageLoading && (
+                                <Skeleton className="absolute inset-0" />
+                            )}
                             <img
-                                src={getImageUrl(selectedImage)}
+                                key={resolvedImageUrl}
+                                src={resolvedImageUrl ?? ''}
                                 alt={product.tenSP}
-                                className="w-full h-full object-contain"
+                                className={`w-full h-full object-contain p-6 transition-opacity duration-300 ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
                             />
                             <div className="absolute top-4 left-4 bg-stone-900/60 text-white text-sm font-semibold px-2 py-1 border rounded-lg">
                                 {allImages.indexOf(selectedImage) + 1} / {allImages.length}
@@ -186,35 +229,36 @@ const ProductDetailPage = () => {
                     <div className="flex items-center gap-4 mb-4">
                         <p className="text-base font-medium">Số lượng:</p>
                         <div className="flex items-center border rounded-md">
-                            <Button variant="ghost" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))}>
+                            <UIButton variant="ghost" size="icon" onClick={() => setQuantity(q => Math.max(1, q - 1))}>
                                 <Minus className="h-4 w-4" />
-                            </Button>
+                            </UIButton>
                             <Input
                                 type="number"
                                 className="w-16 text-center border-l border-r rounded-none"
                                 value={quantity}
                                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                             />
-                            <Button variant="ghost" size="icon" onClick={() => setQuantity(q => q + 1)}>
+                            <UIButton variant="ghost" size="icon" onClick={() => setQuantity(q => q + 1)}>
                                 <Plus className="h-4 w-4" />
-                            </Button>
+                            </UIButton>
                         </div>
                     </div>
 
                     <div className="flex flex-col gap-4 pt-3">
-                        <Button size="lg" className="w-full" onClick={handleAddToCart}>
+                        <AnimatedButton size="lg" className="w-full" onClick={handleAddToCart}>
                             <ShoppingCart className="mr-2 h-6 w-6" />
                             Thêm vào giỏ
-                        </Button>
+                        </AnimatedButton>
                         {user && (
-                            <Button size="lg" variant="outline" className="w-full" onClick={handleWishlistToggle}>
+                            <AnimatedButton size="lg" variant="outline" className="w-full" onClick={handleWishlistToggle}>
                                 <Heart className={`mr-2 h-6 w-6 ${isFavorite(product.id) ? 'text-red-500 fill-current' : 'text-gray-500'}`} />
                                 {isFavorite(product.id) ? 'Đã yêu thích' : 'Thêm vào yêu thích'}
-                            </Button>
+                            </AnimatedButton>
                         )}
                     </div>
                 </CardContent>
             </div>
+
         </div>
     );
 };
