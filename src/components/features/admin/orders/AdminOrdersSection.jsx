@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import OrderFilters from "./OrderFilters";
 import OrderTable from "./OrderTable";
 import OrderDetailDialog from "./OrderDetailDialog";
-import { listOrders, updateOrderStatus } from "@/services/adminOrderService";
+import { getOrderDetail, listOrders, updateOrderPayment, updateOrderStatus } from "@/services/adminOrderService";
 
 const initialFilters = {
   search: "",
@@ -21,6 +21,7 @@ const AdminOrdersSection = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [detailOrder, setDetailOrder] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const normalizedFilters = useMemo(
     () => ({
@@ -52,14 +53,46 @@ const AdminOrdersSection = () => {
   const handleChangeFilters = (nextFilters) => setFilters(nextFilters);
   const handleResetFilters = () => setFilters(initialFilters);
 
-  const handleUpdateStatus = async (order, nextStatus) => {
+  const handleUpdateStatus = async (order, nextStatus, trackingCode) => {
     try {
-      await updateOrderStatus(order.id, nextStatus);
+      await updateOrderStatus(order.id, nextStatus, trackingCode);
       toast.success(`${order.code}: ${nextStatus}`);
       await fetchOrders();
+      if (detailOrder?.id === order.id) {
+        const refreshed = await getOrderDetail(order.id);
+        setDetailOrder(refreshed);
+      }
     } catch (err) {
       console.error("Failed to update order status", err);
       toast.error("Không thể cập nhật trạng thái đơn hàng.");
+    }
+  };
+
+  const handleViewDetail = async (order) => {
+    setDetailLoading(true);
+    try {
+      const detail = await getOrderDetail(order.id);
+      setDetailOrder(detail);
+    } catch (err) {
+      console.error("Failed to load order detail", err);
+      toast.error("Không thể tải chi tiết đơn hàng.");
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const handleUpdatePayment = async (orderId, nextPaymentStatus, payload) => {
+    try {
+      await updateOrderPayment(orderId, nextPaymentStatus, payload);
+      toast.success("Đã cập nhật thanh toán");
+      await fetchOrders();
+      if (detailOrder?.id === orderId) {
+        const refreshed = await getOrderDetail(orderId);
+        setDetailOrder(refreshed);
+      }
+    } catch (err) {
+      console.error("Failed to update payment", err);
+      toast.error("Không thể cập nhật thanh toán");
     }
   };
 
@@ -68,9 +101,6 @@ const AdminOrdersSection = () => {
       <CardHeader className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <CardTitle>Quản lý đơn hàng</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Layout mock dựa theo bảng HoaDon + ChiTietHoaDon. Sẽ nối API thực sau.
-          </p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchOrders} disabled={loading}>
           <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -89,12 +119,19 @@ const AdminOrdersSection = () => {
         <OrderTable
           orders={orders}
           loading={loading}
-          onView={setDetailOrder}
+          onView={handleViewDetail}
           onUpdateStatus={handleUpdateStatus}
         />
       </CardContent>
 
-      <OrderDetailDialog open={!!detailOrder} order={detailOrder} onClose={() => setDetailOrder(null)} />
+      <OrderDetailDialog
+        open={!!detailOrder}
+        order={detailOrder}
+        loading={detailLoading}
+        onClose={() => setDetailOrder(null)}
+        onUpdateStatus={handleUpdateStatus}
+        onUpdatePayment={handleUpdatePayment}
+      />
     </Card>
   );
 };

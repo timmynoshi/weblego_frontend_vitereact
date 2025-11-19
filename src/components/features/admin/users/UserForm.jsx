@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import locationService from "@/services/locationService";
 import { toast } from "sonner";
 
@@ -158,7 +159,7 @@ const UserForm = ({ open, mode = "create", initialData, onClose, onSubmit }) => 
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose?.()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit} className="space-y-6">
           <DialogHeader>
             <DialogTitle>{dialogTitle}</DialogTitle>
@@ -166,6 +167,40 @@ const UserForm = ({ open, mode = "create", initialData, onClose, onSubmit }) => 
               Nhập đầy đủ thông tin người dùng theo schema NguoiDung + TaiKhoan.
             </DialogDescription>
           </DialogHeader>
+
+          {mode === "edit" && (
+            <div className="space-y-2 rounded-lg border p-3">
+              <p className="text-sm font-semibold">Thông tin tài khoản</p>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-40">Trường</TableHead>
+                    <TableHead>Giá trị</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell>Username</TableCell>
+                    <TableCell>{formData.username}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Loại tài khoản</TableCell>
+                    <TableCell className="uppercase text-muted-foreground">
+                      {initialData?.accountType ?? "—"}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Vai trò</TableCell>
+                    <TableCell className="capitalize">{formData.role}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Trạng thái</TableCell>
+                    <TableCell>{formData.status === "active" ? "Hoạt động" : "Bị khóa"}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          )}
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">

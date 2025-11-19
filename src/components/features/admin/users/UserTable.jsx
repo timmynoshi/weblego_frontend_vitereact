@@ -1,10 +1,8 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import UserStatusBadge from "./UserStatusBadge";
-
-const tableHeaderClasses = "px-4 py-3 text-left text-sm font-semibold text-muted-foreground";
-const tableCellClasses = "px-4 py-3 align-top text-sm";
 
 const UserTable = ({ users = [], loading, onEdit, onToggleStatus }) => {
   if (loading) {
@@ -25,70 +23,69 @@ const UserTable = ({ users = [], loading, onEdit, onToggleStatus }) => {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[720px] text-sm">
-        <thead className="bg-muted/40">
-          <tr>
-            <th className={tableHeaderClasses}>Người dùng</th>
-            <th className={tableHeaderClasses}>Vai trò</th>
-            <th className={tableHeaderClasses}>Loại TK</th>
-            <th className={tableHeaderClasses}>Trạng thái</th>
-            <th className={tableHeaderClasses}>Ngày tạo</th>
-            <th className={tableHeaderClasses}>Lần đăng nhập cuối</th>
-            <th className={tableHeaderClasses}>Hành động</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="rounded-lg border">
+      <Table
+        className="min-w-[720px] text-sm"
+        containerClassName="max-h-[65vh] overflow-auto"
+      >
+        <TableHeader className="sticky top-0 z-10 bg-muted/70 backdrop-blur">
+            <TableRow>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground">Người dùng</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground">Vai trò</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground">Loại TK</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground text-center">Trạng thái</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground">Ngày tạo</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground">Lần đăng nhập cuối</TableHead>
+              <TableHead className="font-semibold uppercase tracking-wide text-muted-foreground text-right">Hành động</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
           {users.map((user) => (
-            <tr key={user.id} className="border-t">
-              <td className={tableCellClasses}>
-                <div className="space-y-1">
-                  <p className="font-medium text-foreground">{user.fullName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {user.email} • {user.username}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {user.phone} • {user.addressLine}
-                  </p>
-                </div>
-              </td>
-              <td className={tableCellClasses}>
-                <span className="capitalize">{user.role}</span>
-              </td>
-              <td className={tableCellClasses}>
-                <span className="uppercase text-muted-foreground">{user.accountType}</span>
-              </td>
-              <td className={tableCellClasses}>
-                <div className="flex items-center gap-3">
-                  <UserStatusBadge status={user.status} />
-                  <Switch
-                    checked={user.status === "active"}
-                    onCheckedChange={(checked) =>
-                      onToggleStatus?.(user, checked ? "active" : "inactive")
-                    }
-                    aria-label="Thay đổi trạng thái"
-                  />
-                </div>
-              </td>
-              <td className={tableCellClasses}>
-                {new Date(user.createdAt).toLocaleDateString("vi-VN")}
-              </td>
-              <td className={tableCellClasses}>
-                {user.lastLogin
-                  ? new Date(user.lastLogin).toLocaleString("vi-VN")
-                  : "—"}
-              </td>
-              <td className={`${tableCellClasses} text-right`}>
-                <Button variant="outline" size="sm" onClick={() => onEdit?.(user)}>
-                  Chỉnh sửa
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            <TableRow key={user.id}>
+                <TableCell>
+                  <div className="space-y-1">
+                    <p className="font-medium text-foreground">{user.fullName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {user.email} • {user.username}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {user.phone} • {user.addressLine}
+                    </p>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span className="capitalize">{user.role}</span>
+                </TableCell>
+                <TableCell>
+                  <span className="uppercase text-muted-foreground">{user.accountType}</span>
+                </TableCell>
+                <TableCell className="text-center">
+                  <div className="flex items-center justify-center gap-3">
+                    <UserStatusBadge status={user.status} />
+                    <Switch
+                      checked={user.status === "active"}
+                      onCheckedChange={(checked) =>
+                        onToggleStatus?.(user, checked ? "active" : "inactive")
+                      }
+                      aria-label="Thay đổi trạng thái"
+                    />
+                  </div>
+                </TableCell>
+                <TableCell>{new Date(user.createdAt).toLocaleDateString("vi-VN")}</TableCell>
+                <TableCell>
+                  {user.lastLogin ? new Date(user.lastLogin).toLocaleString("vi-VN") : "—" }
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button variant="outline" size="sm" onClick={() => onEdit?.(user)}>
+                    Chỉnh sửa
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
     </div>
   );
-};
+}
 
 export default UserTable;

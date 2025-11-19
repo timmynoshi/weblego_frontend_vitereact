@@ -3,8 +3,8 @@ import { Badge } from "@/components/ui/badge";
 
 const STATUS_CONFIG = {
   pending: { label: "Chờ xác nhận", variant: "secondary" },
-  processing: { label: "Đang xử lý", variant: "default" },
-  shipped: { label: "Đang giao", variant: "outline" },
+  processing: { label: "Đã xác nhận", variant: "default" },
+  shipping: { label: "Đang giao", variant: "outline" },
   completed: { label: "Hoàn tất", variant: "success" },
   cancelled: { label: "Đã hủy", variant: "destructive" },
 };

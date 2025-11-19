@@ -20,6 +20,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { UploadDropzoneProgress } from "@/components/upload-dropzone-progress";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const buildEmptyForm = (defaultThemeId = "") => ({
   name: "",
@@ -301,48 +302,71 @@ const ProductForm = ({
                 </div>
                 <Switch checked={replaceAllImages} onCheckedChange={setReplaceAllImages} />
               </div>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-3">
                 {existingImages.length > 0 && !replaceAllImages && (
                   <div className="space-y-2 rounded-lg border p-3">
                     <p className="text-sm font-semibold">Ảnh hiện có</p>
-                    <div className="grid gap-2">
-                      {existingImages.map((image) => (
-                        <div key={image.id ?? image.url} className="flex items-center gap-3 rounded-md border p-2">
-                          <div className="h-14 w-14 overflow-hidden rounded bg-muted">
-                            {image.url ? (
-                              <img src={image.url} alt={image.url} className="h-full w-full object-cover" />
-                            ) : (
-                              <span className="text-xs text-muted-foreground">No img</span>
-                            )}
-                          </div>
-                          <div className="text-xs">
-                            <p className="font-semibold">Thứ tự: {image.order}</p>
-                            <p>{image.isPrimary ? "Ảnh chính" : `Ảnh phụ #${image.order}`}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-24">Ảnh</TableHead>
+                          <TableHead>Thông tin</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {existingImages.map((image) => (
+                          <TableRow key={image.id ?? image.url}>
+                            <TableCell>
+                              <div className="h-14 w-14 overflow-hidden rounded bg-muted">
+                                {image.url ? (
+                                  <img src={image.url} alt={image.url} className="h-full w-full object-cover" />
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">No img</span>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              <p className="font-semibold">Thứ tự: {image.order}</p>
+                              <p>{image.isPrimary ? "Ảnh chính" : `Ảnh phụ #${image.order}`}</p>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
                 {pendingFiles.length > 0 && (
                   <div className="space-y-2 rounded-lg border p-3">
                     <p className="text-sm font-semibold">Ảnh mới ({pendingFiles.length})</p>
-                    <div className="grid gap-2">
-                      {pendingFiles.map((item, index) => (
-                        <div key={item.id} className="flex items-center gap-3 rounded-md border p-2">
-                          <div className="h-14 w-14 overflow-hidden rounded bg-muted">
-                            <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover" />
-                          </div>
-                          <div className="flex-1 text-xs">
-                            <p className="font-semibold truncate">{item.file.name}</p>
-                            <p>Sẽ lưu thành ảnh #{pendingStartOrder + index}</p>
-                          </div>
-                          <Button type="button" variant="ghost" size="sm" onClick={() => handleRemovePendingFile(item.id)}>
-                            Xóa
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-24">Ảnh</TableHead>
+                          <TableHead>Thông tin</TableHead>
+                          <TableHead className="w-20 text-right">Thao tác</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pendingFiles.map((item, index) => (
+                          <TableRow key={item.id}>
+                            <TableCell>
+                              <div className="h-14 w-14 overflow-hidden rounded bg-muted">
+                                <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover" />
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              <p className="font-semibold truncate">{item.file.name}</p>
+                              <p>Sẽ lưu thành ảnh #{pendingStartOrder + index}</p>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button type="button" variant="ghost" size="sm" onClick={() => handleRemovePendingFile(item.id)}>
+                                Xóa
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </div>

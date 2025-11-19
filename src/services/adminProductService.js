@@ -23,12 +23,14 @@ const buildImageUrl = (themeName, productCode, fileName) => {
 const deriveStatus = (stock) => {
   if (stock == null) return "available";
   if (stock <= 0) return "out_of_stock";
-  if (stock < 5) return "low_stock";
+  if (stock < 11) return "low_stock";
   return "available";
 };
 
 const normalizeProduct = (item) => {
   const thumb = buildImageUrl(item.themeName, item.productCode, item.primaryImage);
+  const normalizedStock = typeof item.stock === "number" ? item.stock : Number(item.stock ?? 0) || 0;
+  const status = deriveStatus(normalizedStock);
   return {
     id: item.id,
     sku: item.productCode,
@@ -38,8 +40,8 @@ const normalizeProduct = (item) => {
     price: item.price ?? 0,
     age: item.age ?? 0,
     bricks: item.brickCount ?? 0,
-    stock: item.stock ?? 0,
-    status: item.status ?? deriveStatus(item.stock),
+    stock: normalizedStock,
+    status,
     featured: false,
     updatedAt: item.updatedAt ?? null,
     thumb,

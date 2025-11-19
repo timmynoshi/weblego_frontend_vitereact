@@ -1,10 +1,8 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import ProductStatusBadge from "./ProductStatusBadge";
-
-const tableHeaderClasses = "px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground";
-const tableCellClasses = "px-4 py-4 align-top text-sm";
 
 const formatPrice = (value) =>
   new Intl.NumberFormat("vi-VN", {
@@ -32,32 +30,29 @@ const ProductTable = ({ products = [], loading, onEdit, onToggleStatus, onToggle
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[860px] text-sm">
-        <thead className="bg-muted/50">
-          <tr>
-            <th className={tableHeaderClasses}>Sản phẩm</th>
-            <th className={tableHeaderClasses}>Chủ đề</th>
-            <th className={tableHeaderClasses}>Giá</th>
-            <th className={tableHeaderClasses}>SL tồn</th>
-            <th className={tableHeaderClasses}>Trạng thái</th>
-            <th className={tableHeaderClasses}>Danh mục nổi bật</th>
-            <th className={tableHeaderClasses}>Cập nhật</th>
-            <th className={tableHeaderClasses}>Hành động</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="rounded-lg border">
+      <Table
+        className="min-w-[860px] text-sm"
+        containerClassName="max-h-[65vh] overflow-auto"
+      >
+        <TableHeader className="sticky top-0 z-10 bg-muted/70 backdrop-blur">
+          <TableRow>
+            <TableHead className="uppercase tracking-wide">Sản phẩm</TableHead>
+            <TableHead className="uppercase tracking-wide">Chủ đề</TableHead>
+            <TableHead className="uppercase tracking-wide">Giá</TableHead>
+            <TableHead className="uppercase tracking-wide">SL tồn</TableHead>
+            <TableHead className="uppercase tracking-wide text-center">Trạng thái</TableHead>
+            <TableHead className="uppercase tracking-wide text-right">Hành động</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {products.map((product) => (
-            <tr key={product.id} className="border-t">
-              <td className={tableCellClasses}>
+            <TableRow key={product.id}>
+              <TableCell>
                 <div className="flex gap-3">
                   <div className="h-16 w-16 overflow-hidden rounded-md bg-muted">
                     {product.thumb ? (
-                      <img
-                        src={product.thumb}
-                        alt={product.name}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={product.thumb} alt={product.name} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
                         No img
@@ -72,17 +67,17 @@ const ProductTable = ({ products = [], loading, onEdit, onToggleStatus, onToggle
                     </p>
                   </div>
                 </div>
-              </td>
-              <td className={tableCellClasses}>{product.category}</td>
-              <td className={tableCellClasses}>{formatPrice(product.price)}</td>
-              <td className={tableCellClasses}>
+              </TableCell>
+              <TableCell>{product.category}</TableCell>
+              <TableCell>{formatPrice(product.price)}</TableCell>
+              <TableCell>
                 <div>
                   <p className="font-medium">{product.stock} bộ</p>
                   <p className="text-xs text-muted-foreground">Kho chính</p>
                 </div>
-              </td>
-              <td className={tableCellClasses}>
-                <div className="flex items-center gap-3">
+              </TableCell>
+              <TableCell className="text-center">
+                <div className="flex items-center justify-center gap-3">
                   <ProductStatusBadge status={product.status} />
                   <Switch
                     checked={product.status !== "out_of_stock" && product.status !== "discontinued"}
@@ -95,31 +90,16 @@ const ProductTable = ({ products = [], loading, onEdit, onToggleStatus, onToggle
                     aria-label="Bật/tắt trạng thái"
                   />
                 </div>
-              </td>
-              <td className={tableCellClasses}>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={product.featured}
-                    onCheckedChange={(checked) => onToggleFeatured?.(product, checked)}
-                    aria-label="Đánh dấu nổi bật"
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {product.featured ? "Trên trang chủ" : "Ẩn"}
-                  </span>
-                </div>
-              </td>
-              <td className={tableCellClasses}>
-                {product.updatedAt ? new Date(product.updatedAt).toLocaleString("vi-VN") : "—"}
-              </td>
-              <td className={`${tableCellClasses} text-right`}>
+              </TableCell>
+              <TableCell className="text-right">
                 <Button variant="outline" size="sm" onClick={() => onEdit?.(product)}>
                   Chỉnh sửa
                 </Button>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };

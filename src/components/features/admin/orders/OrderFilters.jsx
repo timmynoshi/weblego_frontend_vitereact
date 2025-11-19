@@ -12,16 +12,17 @@ import { Button } from "@/components/ui/button";
 const STATUS_OPTIONS = [
   { value: "all", label: "Tất cả trạng thái" },
   { value: "pending", label: "Chờ xác nhận" },
-  { value: "processing", label: "Đang xử lý" },
-  { value: "shipped", label: "Đang giao" },
+  { value: "processing", label: "Đã xác nhận" },
+  { value: "shipping", label: "Đang giao" },
   { value: "completed", label: "Hoàn tất" },
   { value: "cancelled", label: "Đã hủy" },
 ];
 
 const PAYMENT_OPTIONS = [
-  { value: "all", label: "Mọi phương thức" },
-  { value: "paid", label: "Đã thanh toán" },
-  { value: "cod", label: "COD" },
+  { value: "all", label: "Mọi trạng thái thanh toán" },
+  { value: "pending", label: "Chờ xử lý" },
+  { value: "success", label: "Thành công" },
+  { value: "failed", label: "Thất bại" },
   { value: "refunded", label: "Đã hoàn tiền" },
 ];
 

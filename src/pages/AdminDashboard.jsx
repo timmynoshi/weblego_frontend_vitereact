@@ -28,11 +28,19 @@ const AdminDashboard = () => {
       </header>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="overview">Tổng quan</TabsTrigger>
-          <TabsTrigger value="users">Người dùng</TabsTrigger>
-          <TabsTrigger value="products">Sản phẩm</TabsTrigger>
-          <TabsTrigger value="orders">Đơn hàng</TabsTrigger>
+        <TabsList className="h-11 gap-2 rounded-xl px-2 py-1.5">
+          <TabsTrigger value="overview" className="text-base px-4 py-2">
+            Tổng quan
+          </TabsTrigger>
+          <TabsTrigger value="users" className="text-base px-4 py-2">
+            Người dùng
+          </TabsTrigger>
+          <TabsTrigger value="products" className="text-base px-4 py-2">
+            Sản phẩm
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="text-base px-4 py-2">
+            Đơn hàng
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
