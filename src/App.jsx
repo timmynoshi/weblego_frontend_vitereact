@@ -11,6 +11,7 @@ import CartPage from '@/pages/CartPage'; // Added import
 import FavoritesPage from '@/pages/FavoritesPage'; // Added import
 import CheckoutPage from '@/pages/CheckoutPage';
 import OrdersPage from '@/pages/OrdersPage';
+import MomoResultPage from '@/pages/MomoResultPage';
 import AdminDashboard from '@/pages/AdminDashboard';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
@@ -36,6 +37,7 @@ function App() {
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/payment/momo/result" element={<MomoResultPage />} />
               <Route
                 path="/admin"
                 element={(

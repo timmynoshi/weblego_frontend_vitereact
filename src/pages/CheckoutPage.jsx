@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import orderService from '@/services/orderService';
+import paymentService from '@/services/paymentService';
 import { Loader2 } from 'lucide-react';
 
 const CheckoutPage = () => {
@@ -56,7 +57,6 @@ const CheckoutPage = () => {
       }
 
       const order = orderResponse.data;
-      toast.success('Đặt hàng thành công!');
 
       // Clear cart locally and refresh from server to stay in sync
       clearCart();
@@ -66,10 +66,36 @@ const CheckoutPage = () => {
         console.error('Failed to refresh cart after checkout:', refreshError);
       }
 
-      setLoading(false);
-      setTimeout(() => {
-        navigate('/orders');
-      }, 1500);
+      if (formData.phuongThucThanhToan === 'ONLINE') {
+        const orderId = order?.idHd ?? order?.IdHd;
+        if (!orderId) {
+          toast.error('Không tìm thấy mã đơn hàng để tạo thanh toán MoMo');
+          setLoading(false);
+          return;
+        }
+
+        toast.success('Tạo đơn hàng thành công, đang chuyển tới MoMo...');
+        try {
+          const paymentResponse = await paymentService.createMomoPayment(orderId);
+          const payUrl = paymentResponse.data?.payUrl ?? paymentResponse.data?.PayUrl;
+          if (!paymentResponse.success || !payUrl) {
+            throw new Error(paymentResponse.message || paymentResponse.data?.message || 'Không nhận được đường dẫn thanh toán');
+          }
+          window.location.href = payUrl;
+          return;
+        } catch (paymentError) {
+          console.error('MoMo payment error:', paymentError);
+          toast.error(paymentError.response?.data?.message || paymentError.message || 'Không thể tạo thanh toán MoMo');
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        toast.success('Đặt hàng thành công!');
+        setLoading(false);
+        setTimeout(() => {
+          navigate('/orders');
+        }, 1500);
+      }
     } catch (error) {
       console.error('Checkout error:', error);
       toast.error(error.response?.data?.message || 'Có lỗi xảy ra khi đặt hàng');
@@ -153,11 +179,20 @@ const CheckoutPage = () => {
                       <div className="text-sm text-gray-500">Thanh toán bằng tiền mặt khi nhận hàng</div>
                     </Label>
                   </div>
-                  <div className="flex flex-col space-y-2 p-4 border rounded-lg bg-muted/40">
-                    <div className="text-sm text-gray-600">
-                      Hiện tại cửa hàng chỉ hỗ trợ thanh toán khi nhận hàng (COD). Các phương thức online sẽ được cập nhật sau.
-                    </div>
+                  <div className="flex items-center space-x-2 p-4 border rounded-lg mb-3">
+                    <RadioGroupItem value="ONLINE" id="momo" />
+                    <Label htmlFor="momo" className="flex-1 cursor-pointer">
+                      <div className="font-semibold">MoMo E-Wallet</div>
+                      <div className="text-sm text-gray-500">
+                        Thanh toán online an toàn, chuyển hướng sang cổng MoMo để quét QR hoặc xác nhận.
+                      </div>
+                    </Label>
                   </div>
+                  {formData.phuongThucThanhToan === 'ONLINE' && (
+                    <div className="p-4 border rounded-lg bg-primary/5 text-sm text-primary">
+                      Sau khi nhấn "Đặt hàng" bạn sẽ được chuyển tới MoMo để hoàn tất thanh toán.
+                    </div>
+                  )}
                 </RadioGroup>
               </CardContent>
             </Card>
