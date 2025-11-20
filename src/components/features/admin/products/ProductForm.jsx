@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { UploadDropzoneProgress } from "@/components/upload-dropzone-progress";
+import { UploadDropzoneProgress } from "@/components/ui/upload-dropzone-progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const buildEmptyForm = (defaultThemeId = "") => ({
