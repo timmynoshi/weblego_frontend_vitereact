@@ -17,6 +17,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { Toaster } from '@/components/ui/sonner';
+import Chatbot from '@/components/chat';
 import './App.css'
 
 function App() {
@@ -49,6 +50,7 @@ function App() {
             </Routes>
           </main>
           <Toaster />
+          <Chatbot />
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>
