@@ -116,4 +116,4 @@ src/
 
 ---
 
-Nếu cần bổ sung hướng dẫn Deploy cụ thể (Docker, CI/CD, env staging) cho frontend hoặc backend, hãy cho mình biết nhé! 
+Chưa Deploy
